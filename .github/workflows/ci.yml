@@ -1,0 +1,133 @@
+# ============================================================================
+# CI 工作流 — 每次 push / PR 自动运行
+# ============================================================================
+#
+# 触发条件：
+#   - push 到 main 分支
+#   - 提 PR 到 main 分支
+#
+# 执行内容：
+#   1. lint — 代码风格检查（ruff）
+#   2. test — 单元测试（pytest）
+#   3. coverage — 测试覆盖率报告
+#
+# 流程图：
+#   push/PR → lint (快速) → test (并行: Python 3.10 + 3.11) → coverage
+#                ↓ 失败则阻断
+#               ❌
+
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+# 同一分支的新 push 会取消之前正在运行的 CI
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ========================================================================
+  # Job 1: 代码风格检查（快速，先跑）
+  # ========================================================================
+  lint:
+    name: "Lint (ruff)"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install ruff
+        run: pip install ruff
+
+      - name: Check code style
+        run: ruff check src/ tests/
+
+      - name: Check formatting
+        run: ruff format --check src/ tests/
+
+  # ========================================================================
+  # Job 2: 单元测试（并行跑多个 Python 版本）
+  # ========================================================================
+  test:
+    name: "Test (Python ${{ matrix.python-version }})"
+    runs-on: ubuntu-latest
+    needs: lint  # lint 通过后才跑测试
+
+    strategy:
+      fail-fast: false  # 一个版本失败不影响其他版本
+      matrix:
+        python-version: ["3.10", "3.11"]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      # 缓存 pip 依赖，加速后续构建
+      - name: Cache pip packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ matrix.python-version }}-${{ hashFiles('requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-${{ matrix.python-version }}-
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest pytest-cov pytest-mock
+
+      - name: Run tests
+        env:
+          # 测试时不需要真实的 API Key
+          DASHSCOPE_API_KEY: "test-key-for-ci"
+          PYTHONIOENCODING: utf-8
+        run: |
+          pytest tests/ \
+            -v \
+            --tb=short \
+            --cov=src \
+            --cov-report=xml:coverage.xml \
+            --cov-report=term-missing \
+            -m "not integration"
+
+      # 上传覆盖率报告（仅 Python 3.10）
+      - name: Upload coverage to Codecov
+        if: matrix.python-version == '3.10'
+        uses: codecov/codecov-action@v4
+        with:
+          files: ./coverage.xml
+          fail_ci_if_error: false  # Codecov 不可用时不阻断 CI
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
+  # ========================================================================
+  # Job 3: 汇总状态（GitHub Branch Protection 可以要求这个 job 通过）
+  # ========================================================================
+  ci-status:
+    name: "CI Status"
+    runs-on: ubuntu-latest
+    needs: [lint, test]
+    if: always()
+    steps:
+      - name: Check all jobs
+        run: |
+          if [ "${{ needs.lint.result }}" != "success" ] || [ "${{ needs.test.result }}" != "success" ]; then
+            echo "CI failed"
+            exit 1
+          fi
+          echo "All CI checks passed"

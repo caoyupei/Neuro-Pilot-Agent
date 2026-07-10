@@ -1,0 +1,57 @@
+# ============================================================================
+# Docker 构建排除文件
+# ============================================================================
+# 这些文件不会被复制到 Docker 镜像中，减小镜像体积
+
+# Git
+.git
+.gitignore
+
+# Python 缓存
+__pycache__
+*.pyc
+*.pyo
+*.egg-info
+.eggs
+dist
+build
+
+# 虚拟环境
+.venv
+venv
+env
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# 测试（不需要在生产镜像中）
+tests/
+.pytest_cache
+.coverage
+coverage.xml
+htmlcov/
+
+# 文档
+*.md
+LICENSE
+docs/
+
+# 临时文件
+*.tmp
+*.log
+vc_redist.x64.exe
+
+# Docker 自身
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# 知识库 PDF（通过 volume 挂载，不需要打包进镜像）
+knowledge_base/papers/
+knowledge_base/papers_selected/
+
+# 向量数据库（通过 volume 挂载）
+data/chroma_db/

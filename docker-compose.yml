@@ -1,0 +1,79 @@
+# ============================================================================
+# Neuro-Pilot Docker Compose
+# ============================================================================
+#
+# 一键启动：
+#   docker compose up -d
+#
+# 查看日志：
+#   docker compose logs -f app
+#
+# 停止服务：
+#   docker compose down
+#
+# 重新构建：
+#   docker compose up -d --build
+#
+# 架构：
+#   ┌──────────────┐       ┌──────────────┐
+#   │  app:8501    │──────▶│  chroma:8000 │
+#   │  (Streamlit) │       │  (向量数据库) │
+#   └──────────────┘       └──────────────┘
+# ============================================================================
+
+services:
+  # ---- 应用服务 ----
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: neuro-pilot-app
+    ports:
+      - "${APP_PORT:-8501}:8501"
+    env_file:
+      - .env
+    environment:
+      - CHROMA_HOST=chroma
+      - CHROMA_PORT=8000
+    volumes:
+      # 持久化知识库和向量数据库
+      - ./knowledge_base:/app/knowledge_base:ro
+      - ./data:/app/data
+    depends_on:
+      chroma:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - neuro-net
+
+  # ---- ChromaDB 向量数据库 ----
+  chroma:
+    image: chromadb/chroma:latest
+    container_name: neuro-pilot-chroma
+    ports:
+      - "${CHROMA_PORT:-8000}:8000"
+    volumes:
+      # 持久化向量数据库数据
+      - chroma_data:/chroma/chroma
+    environment:
+      - IS_PERSISTENT=TRUE
+      - PERSIST_DIRECTORY=/chroma/chroma
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/heartbeat"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - neuro-net
+
+# ---- 持久化卷 ----
+volumes:
+  chroma_data:
+    name: neuro-pilot-chroma-data
+
+# ---- 网络 ----
+networks:
+  neuro-net:
+    name: neuro-pilot-network

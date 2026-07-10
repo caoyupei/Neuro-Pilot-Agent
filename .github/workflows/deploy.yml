@@ -1,0 +1,131 @@
+# ============================================================================
+# CD 工作流 — 自动构建并推送 Docker 镜像
+# ============================================================================
+#
+# 触发条件：
+#   - push 到 main 分支（自动构建 latest 标签）
+#   - 推送版本标签（如 v1.0.0）→ 构建对应版本标签
+#   - 手动触发（workflow_dispatch）
+#
+# 执行内容：
+#   1. 构建 Docker 镜像
+#   2. 推送到 Docker Hub / GitHub Container Registry (GHCR)
+#   3. 生成镜像摘要（digest）
+#
+# 前置条件：
+#   在 GitHub 仓库 Settings → Secrets 中配置：
+#   - DOCKERHUB_USERNAME (可选，如果用 Docker Hub)
+#   - DOCKERHUB_TOKEN (可选，如果用 Docker Hub)
+#   GHCR 默认使用 GITHUB_TOKEN，无需额外配置
+
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:  # 支持手动触发
+
+# 同一镜像只保留最新构建
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # 镜像名称
+  IMAGE_NAME: ${{ github.repository }}
+
+jobs:
+  # ========================================================================
+  # Job 1: 构建并推送 Docker 镜像到 GitHub Container Registry (GHCR)
+  # ========================================================================
+  build-and-push:
+    name: "Build & Push"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write  # 推送到 GHCR 需要
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 设置 Docker Buildx（支持多平台构建和缓存）
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # 登录 GitHub Container Registry
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # （可选）登录 Docker Hub
+      - name: Login to Docker Hub
+        if: ${{ env.DOCKERHUB_USERNAME != '' }}
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+
+      # 生成镜像标签
+      - name: Generate image metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: |
+            ghcr.io/${{ env.IMAGE_NAME }}
+            ${{ secrets.DOCKERHUB_USERNAME && format('{0}/{1}', 'docker.io', secrets.DOCKERHUB_USERNAME) || '' }}
+          tags: |
+            # main 分支 → latest
+            type=raw,value=latest,enable={{is_default_branch}}
+            # v1.0.0 标签 → 1.0.0, 1.0, 1
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=semver,pattern={{major}}
+            # 每次构建 → sha-abc1234
+            type=sha,prefix=sha-
+
+      # 构建并推送镜像
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # 输出镜像摘要
+      - name: Image digest
+        run: |
+          echo "## Docker Image Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- **Tags**: ${{ steps.meta.outputs.tags }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Digest**: \`${{ steps.build-push-action.outputs.digest }}\`" >> $GITHUB_STEP_SUMMARY
+
+  # ========================================================================
+  # Job 2: 安全扫描（可选）
+  # ========================================================================
+  security-scan:
+    name: "Security Scan"
+    runs-on: ubuntu-latest
+    needs: build-and-push
+    if: github.ref == 'refs/heads/main'  # 仅 main 分支扫描
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: "ghcr.io/${{ env.IMAGE_NAME }}:latest"
+          format: "table"
+          exit-code: "0"  # 发现漏洞不阻断（改为 "1" 可阻断）
+          severity: "CRITICAL,HIGH"

@@ -1,0 +1,39 @@
+# Neuro-Pilot 依赖列表
+# 使用方法: pip install -r requirements.txt
+
+# ===== LangChain 生态 =====
+langchain>=0.3.0
+langchain-openai>=0.2.0
+langchain-community>=0.3.0
+langchain-text-splitters>=0.2.0
+langchain-chroma>=0.1.0
+langgraph>=0.2.0
+
+# ===== 向量数据库 =====
+chromadb>=0.5.0
+
+# ===== 文档处理 =====
+pymupdf>=1.24.0
+
+# ===== 论文搜索 =====
+arxiv>=2.1.0
+
+# ===== 检索增强 =====
+rank_bm25>=0.2.2
+jieba>=0.42.1
+
+# ===== LLM API =====
+openai>=1.40.0
+dashscope>=1.0.0
+
+# ===== 前端 =====
+streamlit>=1.38.0
+
+# ===== 工具库 =====
+python-dotenv>=1.0.0
+pydantic>=2.0.0
+numpy>=1.24.0
+requests>=2.31.0
+
+# ===== 测试（可选）=====
+pytest>=8.0.0

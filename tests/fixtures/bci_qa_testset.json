@@ -1,0 +1,115 @@
+{
+  "meta": {
+    "description": "BCI 领域 RAG 检索评估测试集",
+    "version": "1.0",
+    "created": "2026-07-09",
+    "usage": "用于评估 RAG 检索质量，计算 Recall@k 和 MRR 指标"
+  },
+  "test_cases": [
+    {
+      "id": "q01",
+      "query": "CSP Common Spatial Pattern spatial filtering",
+      "expected_keywords": ["CSP", "spatial pattern", "spatial filter", "common spatial"],
+      "category": "feature_extraction",
+      "difficulty": "easy"
+    },
+    {
+      "id": "q02",
+      "query": "motor imagery EEG classification methods",
+      "expected_keywords": ["motor imagery", "EEG", "classification", "brain-computer"],
+      "category": "classification",
+      "difficulty": "easy"
+    },
+    {
+      "id": "q03",
+      "query": "EEG signal preprocessing bandpass filter artifact removal",
+      "expected_keywords": ["preprocessing", "bandpass", "filter", "artifact", "EEG"],
+      "category": "preprocessing",
+      "difficulty": "easy"
+    },
+    {
+      "id": "q04",
+      "query": "deep learning convolutional neural network EEG decoding",
+      "expected_keywords": ["deep learning", "convolutional", "neural network", "EEG", "decoding"],
+      "category": "deep_learning",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q05",
+      "query": "transfer learning domain adaptation brain-computer interface",
+      "expected_keywords": ["transfer learning", "domain adaptation", "BCI", "brain-computer"],
+      "category": "transfer_learning",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q06",
+      "query": "event-related desynchronization ERD event-related synchronization ERS",
+      "expected_keywords": ["event-related", "desynchronization", "ERD", "ERS", "synchronization"],
+      "category": "neuroscience",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q07",
+      "query": "P300 speller brain-computer interface ERP",
+      "expected_keywords": ["P300", "speller", "ERP", "event-related potential"],
+      "category": "paradigm",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q08",
+      "query": "steady-state visually evoked potential SSVEP BCI",
+      "expected_keywords": ["SSVEP", "steady-state", "visually evoked", "BCI"],
+      "category": "paradigm",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q09",
+      "query": "common average reference CAR Laplacian spatial filter",
+      "expected_keywords": ["common average reference", "CAR", "Laplacian", "spatial filter"],
+      "category": "preprocessing",
+      "difficulty": "hard"
+    },
+    {
+      "id": "q10",
+      "query": "FBCSP filter bank common spatial pattern sub-band",
+      "expected_keywords": ["FBCSP", "filter bank", "common spatial pattern", "sub-band"],
+      "category": "feature_extraction",
+      "difficulty": "hard"
+    },
+    {
+      "id": "q11",
+      "query": "riemannian geometry covariance matrix BCI classification",
+      "expected_keywords": ["riemannian", "covariance matrix", "geometry", "classification"],
+      "category": "advanced",
+      "difficulty": "hard"
+    },
+    {
+      "id": "q12",
+      "query": "online BCI real-time decoding calibration",
+      "expected_keywords": ["online", "real-time", "calibration", "BCI", "decoding"],
+      "category": "system",
+      "difficulty": "medium"
+    },
+    {
+      "id": "q13",
+      "query": "MNE-Python EEG data analysis toolbox",
+      "expected_keywords": ["MNE", "Python", "EEG", "analysis", "toolbox"],
+      "category": "tools",
+      "difficulty": "easy"
+    },
+    {
+      "id": "q14",
+      "query": "MOABB mother of all BCI benchmarks evaluation",
+      "expected_keywords": ["MOABB", "benchmark", "evaluation", "BCI"],
+      "category": "tools",
+      "difficulty": "easy"
+    },
+    {
+      "id": "q15",
+      "query": "cross-validation k-fold BCI classifier evaluation",
+      "expected_keywords": ["cross-validation", "k-fold", "classifier", "evaluation"],
+      "category": "evaluation",
+      "difficulty": "easy"
+    }
+  ]
+}

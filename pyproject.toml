@@ -1,0 +1,81 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "neuro-pilot"
+version = "0.1.0"
+description = "Neuro-Pilot: BCI领域全栈式开发与文献分析 Agent"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+dependencies = [
+    # LangChain 生态
+    "langchain>=0.3.0",
+    "langchain-openai>=0.2.0",
+    "langchain-community>=0.3.0",
+    "langgraph>=0.2.0",
+
+    # 向量数据库
+    "chromadb>=0.5.0",
+
+    # Embedding 模型
+    "sentence-transformers>=3.0.0",
+
+    # 文档处理
+    "pymupdf>=1.24.0",
+    "unstructured>=0.15.0",
+
+    # BCI 工具
+    "mne>=1.7.0",
+    "moabb>=1.1.0",
+    "numpy>=1.24.0",
+    "scipy>=1.11.0",
+    "scikit-learn>=1.3.0",
+
+    # arXiv 搜索
+    "arxiv>=2.1.0",
+
+    # LLM API
+    "openai>=1.40.0",
+
+    # 前端
+    "streamlit>=1.38.0",
+
+    # 工具
+    "python-dotenv>=1.0.0",
+    "pydantic>=2.0.0",
+    "docker>=7.0.0",
+
+    # 测试
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.24.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.6.0",
+    "mypy>=1.11.0",
+    "pre-commit>=3.8.0",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+# Windows 下需要指定 UTF-8 编码，避免中文字符乱码
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]

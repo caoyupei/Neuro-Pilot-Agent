@@ -1,0 +1,42 @@
+[
+  {
+    "task": "写一个CSP分类代码",
+    "requirements": ["CSP", "fit", "transform", "分类"],
+    "description": "代码应该包含CSP特征提取和分类"
+  },
+  {
+    "task": "生成EEG数据加载代码",
+    "requirements": ["mne", "read", "raw", "epochs"],
+    "description": "代码应该使用mne加载EEG数据"
+  },
+  {
+    "task": "实现数据预处理",
+    "requirements": ["filter", "滤波", "预处理"],
+    "description": "代码应该包含滤波等预处理步骤"
+  },
+  {
+    "task": "写一个SVM分类器",
+    "requirements": ["SVM", "sklearn", "fit", "predict"],
+    "description": "代码应该使用sklearn的SVM"
+  },
+  {
+    "task": "实现交叉验证",
+    "requirements": ["cross_val", "交叉验证", "cv"],
+    "description": "代码应该包含交叉验证"
+  },
+  {
+    "task": "生成可视化代码",
+    "requirements": ["matplotlib", "plot", "plt"],
+    "description": "代码应该包含可视化绘图"
+  },
+  {
+    "task": "实现FBCSP特征提取",
+    "requirements": ["滤波器组", "频带", "CSP"],
+    "description": "代码应该实现FBCSP方法"
+  },
+  {
+    "task": "写一个完整的BCI流程",
+    "requirements": ["加载", "预处理", "特征", "分类", "评估"],
+    "description": "代码应该包含完整流程"
+  }
+]

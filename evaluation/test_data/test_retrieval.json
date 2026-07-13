@@ -1,0 +1,52 @@
+[
+  {
+    "query": "CSP空间滤波原理",
+    "relevant_keywords": ["CSP", "spatial filter", "Common Spatial Pattern"],
+    "description": "应该检索到CSP相关的论文内容"
+  },
+  {
+    "query": "FBCSP滤波器组方法",
+    "relevant_keywords": ["FBCSP", "Filter Bank", "frequency band"],
+    "description": "应该检索到FBCSP相关内容"
+  },
+  {
+    "query": "深度学习EEG分类",
+    "relevant_keywords": ["deep learning", "CNN", "convolutional"],
+    "description": "应该检索到深度学习相关的论文"
+  },
+  {
+    "query": "运动想象脑电信号处理",
+    "relevant_keywords": ["motor imagery", "MI", "EEG"],
+    "description": "应该检索到运动想象相关内容"
+  },
+  {
+    "query": "迁移学习在BCI中的应用",
+    "relevant_keywords": ["transfer learning", "domain adaptation", "cross-subject"],
+    "description": "应该检索到迁移学习相关内容"
+  },
+  {
+    "query": "EEG信号预处理方法",
+    "relevant_keywords": ["preprocessing", "filter", "artifact"],
+    "description": "应该检索到预处理相关内容"
+  },
+  {
+    "query": "脑机接口分类算法",
+    "relevant_keywords": ["classification", "SVM", "classifier"],
+    "description": "应该检索到分类算法相关内容"
+  },
+  {
+    "query": "Riemannian几何方法EEG",
+    "relevant_keywords": ["Riemannian", "covariance", "manifold"],
+    "description": "应该检索到Riemannian方法相关内容"
+  },
+  {
+    "query": "Transformer模型脑电",
+    "relevant_keywords": ["Transformer", "attention", "self-attention"],
+    "description": "应该检索到Transformer相关内容"
+  },
+  {
+    "query": "跨被试脑电分类",
+    "relevant_keywords": ["cross-subject", "subject-independent", "transfer"],
+    "description": "应该检索到跨被试相关内容"
+  }
+]

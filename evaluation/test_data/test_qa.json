@@ -1,0 +1,42 @@
+[
+  {
+    "query": "CSP的原理是什么",
+    "reference_keywords": ["空间滤波", "方差", "投影", "最大化"],
+    "description": "回答应该包含CSP的核心原理"
+  },
+  {
+    "query": "FBCSP和CSP的区别",
+    "reference_keywords": ["频带", "滤波器组", "多个", "融合"],
+    "description": "回答应该对比两者区别"
+  },
+  {
+    "query": "什么是运动想象",
+    "reference_keywords": ["想象", "运动", "脑电", "EEG"],
+    "description": "回答应该解释运动想象概念"
+  },
+  {
+    "query": "EEG信号有哪些特点",
+    "reference_keywords": ["非平稳", "低信噪比", "多通道"],
+    "description": "回答应该描述EEG信号特点"
+  },
+  {
+    "query": "深度学习在BCI中怎么应用",
+    "reference_keywords": ["CNN", "特征提取", "端到端", "分类"],
+    "description": "回答应该说明深度学习应用方式"
+  },
+  {
+    "query": "迁移学习解决什么问题",
+    "reference_keywords": ["域适应", "跨被试", "数据不足"],
+    "description": "回答应该说明迁移学习的作用"
+  },
+  {
+    "query": "如何评价BCI系统性能",
+    "reference_keywords": ["准确率", "ITR", "信息传输率"],
+    "description": "回答应该提到评价指标"
+  },
+  {
+    "query": "EEG预处理包括哪些步骤",
+    "reference_keywords": ["滤波", "去伪迹", "分段", "重参考"],
+    "description": "回答应该列出预处理步骤"
+  }
+]

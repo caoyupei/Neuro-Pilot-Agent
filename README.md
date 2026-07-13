@@ -2,7 +2,7 @@
 
 **BCI 领域全栈式开发与文献分析 Agent**
 
-基于 LangGraph 的脑机接口研究助理，支持论文搜索、代码生成、文件操作、知识问答。
+一个基于 LangGraph 的脑机接口研究助理，支持论文搜索、代码生成、文件操作、知识问答，具备向量记忆系统。
 
 ---
 
@@ -18,29 +18,36 @@
 - 基于知识库生成 BCI 相关 Python 代码
 - 自动执行代码并捕获输出
 - 错误分析与自动修复（最多 3 次迭代）
-- 生成的代码自动保存到文件
+- 生成的代码可保存到文件
 
 ### 📁 文件操作
 - 读取现有代码文件
 - 修改现有代码（基于 LLM）
-- 列出目录文件
-- 支持指代（"那个文件"、"继续修改"）
+- 支持指代消解（"那个文件"、"继续修改"）
 
 ### ❓ 知识问答
-- 基于用户自定义论文库的 RAG 系统
-- 混合检索（BM25 + Dense Retrieval + RRF 融合）
-- LLM 查询改写，提升检索质量
+- 基于 28 篇 BCI 核心论文的 RAG 系统
+- 语义检索最相关的 5 个文档块
 - 基于真实文献生成回答，减少幻觉
 
-### 🔄 查询改写（Query Rewriting）
-- LLM 自动将中文查询翻译为英文（arXiv 搜索效果更好）
-- 消解指代词（"这个" → 具体名词）
-- 添加同义词扩大召回（"脑电解码" → "EEG decoding BCI"）
+### 🧠 向量记忆系统
+- 基于 ChromaDB 的持久化记忆
+- 支持语义相似度检索
+- 跨会话记忆保留
+- 关机后记忆不丢失
 
-### 📊 流式输出（Streaming）
-- 基于 LangGraph `stream()` API 实现实时进度输出
-- 每完成一个节点即时显示中间结果
-- 支持 CLI 和 Streamlit 两种界面
+---
+
+## 📊 评估结果
+
+| 维度 | 指标 | 得分 | 评价 |
+|------|------|------|------|
+| **意图分类** | 准确率 | 97.4% | ⭐⭐⭐⭐⭐ 优秀 |
+| **RAG 检索** | Recall@3 | 90.0% | ⭐⭐⭐⭐⭐ 优秀 |
+| **RAG 检索** | Recall@5 | 100.0% | ⭐⭐⭐⭐⭐ 完美 |
+| **回答质量** | 平均得分 | 3.2/5.0 | ⭐⭐⭐ 中等 |
+| **代码生成** | 可执行率 | 100.0% | ⭐⭐⭐⭐⭐ 完美 |
+| **代码生成** | 需求满足率 | 62.5% | ⭐⭐⭐ 需改进 |
 
 ---
 
@@ -48,87 +55,75 @@
 
 ### 1. 环境要求
 
-| 项目 | 要求 |
-|------|------|
-| **Python** | 3.10 或更高版本 |
-| **操作系统** | Windows 10+ / macOS 12+ / Ubuntu 20.04+ |
-| **网络** | 需要（用于 API 调用和论文下载） |
+- Python 3.10+
+- Windows / macOS / Linux
+- 网络连接（用于 API 调用）
 
-检查 Python 版本：
-```bash
-python --version
-# 应输出 Python 3.10.x 或更高版本
-```
-
-### 2. 下载项目
+### 2. 安装步骤
 
 ```bash
+# 1. 克隆项目
 git clone https://github.com/your-username/Neuro-Pilot-Agent.git
 cd Neuro-Pilot-Agent
-```
 
-### 3. 创建虚拟环境
-
-**Windows (PowerShell)：**
-```powershell
+# 2. 创建虚拟环境
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-```
 
-**macOS / Linux：**
-```bash
-python3 -m venv .venv
+# Windows 激活
+.venv\Scripts\activate
+
+# macOS/Linux 激活
 source .venv/bin/activate
-```
 
-激活成功后，终端提示符前面会出现 `(.venv)`。
-
-### 4. 安装依赖
-
-```bash
+# 3. 安装依赖
 pip install -r requirements.txt
 ```
 
-国内用户可以使用清华镜像加速：
-```bash
-pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
-```
-
-### 5. 配置 API Key
-
-1. 访问 [阿里云 DashScope 控制台](https://dashscope.console.aliyun.com/)
-2. 注册/登录并开通服务
-3. 创建 API Key
-4. 配置 `.env` 文件：
+### 3. 配置 API
 
 ```bash
+# 复制配置模板
 cp .env.example .env
+
 # 编辑 .env 文件，填入你的 API Key
 ```
 
+需要配置的 API：
+
+| API | 用途 | 获取方式 |
+|-----|------|----------|
+| **DashScope** | Embedding + LLM | [阿里云 DashScope](https://dashscope.console.aliyun.com/) |
+
 `.env` 文件内容：
 ```bash
-DASHSCOPE_API_KEY=sk-你的APIKey
+# 阿里通义千问 API（必需）
+DASHSCOPE_API_KEY=your-api-key-here
 DASHSCOPE_MODEL=qwen-plus
 DASHSCOPE_EMBEDDING_MODEL=text-embedding-v2
+
+# 代码沙盒配置
+SANDBOX_MODE=subprocess
+SUBPROCESS_TIMEOUT=120
+
+# RAG 配置
+RAG_TOP_K=5
+RAG_CHUNK_SIZE=1000
+RAG_CHUNK_OVERLAP=200
 ```
 
-### 6. 运行程序
+### 4. 构建知识库（可选）
 
-**CLI 命令行：**
+项目自带 28 篇 BCI 论文的知识库。如需重建：
+
+```bash
+# 将论文 PDF 放入 knowledge_base/papers_selected/
+python scripts/ingest_docs.py dashscope
+```
+
+### 5. 运行
+
 ```bash
 python main.py
-```
-
-**Streamlit Web 界面：**
-```bash
-streamlit run src/ui/app.py
-```
-
-**Docker 部署：**
-```bash
-docker compose up -d
-# 访问 http://localhost:8501
 ```
 
 ---
@@ -138,124 +133,127 @@ docker compose up -d
 ### 搜索论文
 
 ```
-👤 你: search papers about motor imagery
+👤 你: 帮我找最新的 EEG 运动想象论文
 
-🤖 Agent:
-   ⏳ 正在分析意图...
-   ⏳ 正在优化检索查询...
-   ⏳ 正在搜索论文...
-
+🤖 Agent: [📚 论文搜索]
 ## 搜索结果
-1. Transfer Learning for Motor Imagery BCI...
-2. EEG Conformer: Convolutional Transformer...
 
-请选择要下载的论文（输入编号，如 1,3 或 all）:
+1. Transfer Learning for Motor Imagery...
+   作者: Guetschel, Tangermann
+   摘要: ...
+
+2. EEG Conformer: Convolutional Transformer...
+   作者: Song 等
+   摘要: ...
+
+请选择要下载的论文（输入编号，如 1,3 或 all 或 0 跳过）:
 
 👤 你: 1,2
 
-✅ 成功下载并入库 2 篇论文
+🤖 Agent: ✅ 成功下载并入库 2 篇论文
 ```
 
-### 生成代码（自动保存）
+### 生成代码
 
 ```
-👤 你: write a CSP classifier
+👤 你: 写一个基于 CSP 的运动想象分类代码
 
-🤖 Agent:
-   ⏳ 正在分析意图...
-   ⏳ 正在优化检索查询...
-   ⏳ 正在检索知识库...
-   ⏳ 正在生成代码...
-   ⏳ 正在执行代码...
-
+🤖 Agent: [💻 代码生成]
 ## 代码生成结果
-💾 代码已保存: csp_classifier.py
+
+```python
+import mne
+from mne.decoding import CSP
+from sklearn.pipeline import Pipeline
+from sklearn.svm import SVC
+...
+```
+
 ✅ 执行成功（2.3s）
+
+────────────────────────────────
+💾 是否保存代码到文件？(输入文件名或回车跳过): csp_classifier.py
+✅ 文件已保存: D:\Neuro-Pilot-Agent\csp_classifier.py
 ```
 
 ### 知识问答
 
 ```
-👤 你: explain the principle of CSP spatial filtering
+👤 你: 解释 CSP 空间滤波的原理
 
-🤖 Agent:
-   ⏳ 正在优化检索查询...
-   ⏳ 正在检索知识库...
-   ⏳ 正在生成回答...
+🤖 Agent: [❓ 知识问答]
 
-CSP（Common Spatial Pattern）空间滤波是一种用于脑电信号分类的
-监督式空间滤波方法...
+CSP（Common Spatial Pattern）空间滤波是一种用于脑电信号（EEG）分类的
+监督式空间滤波方法，其原理是通过寻找一组空间投影方向，使得两类任务的
+信号在投影后的方差比最大化...
+```
+
+### 记忆功能
+
+```
+👤 你: 解释 CSP 的原理
+🤖 Agent: CSP 是一种空间滤波方法...
+
+👤 你: 那 FBCSP 呢？
+🤖 Agent: FBCSP 是 CSP 的扩展，在多个频带上应用...
+# ✅ 记住之前的对话
+
+👤 你: 写一个使用这个方法的代码
+🤖 Agent: [生成 FBCSP 代码]
+# ✅ 理解"这个方法"是指 FBCSP
 ```
 
 ---
 
 ## 🏗️ 项目架构
 
-### 状态图流程
-
 ```
-用户输入
-    │
-    ▼
-┌─────────────┐
-│  意图分类    │
-│ (规则+LLM)  │
-└──────┬──────┘
-       │
-  ┌────┼────┬──────────┐
-  ▼    ▼    ▼          ▼
-论文  查询  生成      文件
-搜索  改写  代码      操作
-  │    │    │          │
-  │    ▼    ▼          │
-  │  知识  执行        │
-  │  检索  代码        │
-  │    │    │          │
-  │    │  ┌─┴─┐        │
-  │    │  ▼   ▼        │
-  │    │ 成功 失败      │
-  │    │  │   │        │
-  │    │  │   ▼        │
-  │    │  │ 反思修复    │
-  │    │  │   │        │
-  │    │  │   ▼        │
-  │    │  │ 重新生成    │
-  ▼    ▼  ▼            ▼
-┌─────────────────────────┐
-│      汇总结果            │
-└─────────────────────────┘
-```
-
-### 混合检索架构
-
-```
-用户查询
-    │
-    ├──→ BM25 检索 ──→ 排名列表 A（关键词匹配）
-    │
-    ├──→ Dense 检索 ──→ 排名列表 B（语义理解）
-    │
-    └──→ RRF 融合 ──→ 最终结果
-              │
-              │  score(d) = Σ 1/(k + rank_i(d))
-              │  k=60
-              ▼
-        Top-K 结果
-```
-
-### 查询改写流程
-
-```
-用户输入: "帮我看看 CSP 怎么用"
-    │
-    ▼
-LLM 查询改写
-    │
-    ▼
-改写结果: "CSP Common Spatial Pattern usage spatial filtering"
-    │
-    ▼
-向量检索（语义更清晰，效果更好）
+┌─────────────────────────────────────────────────────────────────┐
+│                        用户输入                                  │
+└────────────────────────┬────────────────────────────────────────┘
+                         │
+                         ▼
+              ┌─────────────────────┐
+              │    意图分类          │
+              │  (规则 + LLM)       │
+              └──────────┬──────────┘
+                         │
+    ┌────────────────────┼────────────────────┐
+    ▼                    ▼                    ▼
+┌─────────┐        ┌──────────┐        ┌──────────┐
+│找论文   │        │生成代码  │        │问答/文件 │
+└────┬────┘        └────┬─────┘        └────┬─────┘
+     │                  │                   │
+     ▼                  ▼                   ▼
+┌─────────┐        ┌──────────┐        ┌──────────┐
+│arXiv搜索│        │知识检索  │        │知识检索  │
+└────┬────┘        └────┬─────┘        └────┬─────┘
+     │                  │                   │
+     ▼                  ▼                   ▼
+┌─────────┐        ┌──────────┐        ┌──────────┐
+│用户选择 │        │代码生成  │        │LLM回答   │
+└────┬────┘        └────┬─────┘        └──────────┘
+     │                  │
+     ▼                  ▼
+┌─────────┐        ┌──────────┐
+│下载入库 │        │代码执行  │
+└─────────┘        └────┬─────┘
+                        │
+                   ┌────┴────┐
+                   ▼         ▼
+             ┌─────────┐ ┌─────────┐
+             │成功     │ │失败     │
+             └────┬────┘ └────┬────┘
+                  │          │
+                  ▼          ▼
+             ┌─────────┐ ┌─────────┐
+             │显示结果 │ │反思修复 │
+             └─────────┘ └────┬────┘
+                              │
+                              ▼
+                        ┌──────────┐
+                        │重新生成  │
+                        └──────────┘
 ```
 
 ---
@@ -264,60 +262,54 @@ LLM 查询改写
 
 ```
 Neuro-Pilot-Agent/
-├── main.py                      # CLI 入口（流式输出）
-├── requirements.txt             # 依赖列表
-├── .env.example                 # 配置模板
-├── README.md                    # 项目说明
-├── Dockerfile                   # Docker 镜像（多阶段构建）
-├── docker-compose.yml           # 一键部署：App + ChromaDB
+├── main.py                  # CLI 入口 ⭐
+├── requirements.txt         # 依赖列表
+├── .env.example             # 配置模板
+├── README.md                # 项目说明
 │
 ├── config/
-│   └── settings.py              # 全局配置
+│   └── settings.py          # 全局配置
 │
 ├── src/
-│   ├── rag/                     # RAG 模块
+│   ├── rag/                 # RAG 模块
 │   │   ├── document_loader.py   # 文档加载与分块
 │   │   ├── embedder.py          # Embedding 模型
-│   │   ├── retriever.py         # 检索器（Dense + Hybrid）
+│   │   ├── retriever.py         # 向量检索器
 │   │   └── ingest_pipeline.py   # 入库流水线
 │   │
-│   ├── tools/                   # 工具模块
+│   ├── tools/               # 工具模块
 │   │   ├── arxiv_search.py      # arXiv 搜索
 │   │   ├── paper_manager.py     # 论文管理
 │   │   ├── code_generator.py    # 代码生成
 │   │   ├── code_executor.py     # 代码执行沙盒
 │   │   ├── file_manager.py      # 文件操作
-│   │   └── memory_manager.py    # 向量记忆
+│   │   ├── memory_manager.py    # 向量记忆管理
+│   │   └── registry.py          # 工具注册表
 │   │
-│   ├── graph/                   # LangGraph 模块
+│   ├── graph/               # LangGraph 模块
 │   │   ├── state.py             # 状态定义
 │   │   ├── nodes.py             # 节点函数
 │   │   ├── edges.py             # 条件路由
-│   │   ├── builder.py           # 图构建
+│   │   ├── builder.py           # 状态图构建
 │   │   └── agent.py             # Agent 封装
 │   │
-│   └── ui/
-│       └── app.py               # Streamlit 界面
+│   └── ui/                  # Streamlit（备用）
+│
+├── evaluation/              # 评估框架
+│   ├── test_data/           # 测试数据
+│   ├── evaluate.py          # 评估脚本
+│   └── evaluation_report.md # 评估报告
 │
 ├── knowledge_base/
-│   └── papers/                  # 论文 PDF（用户自定义）
+│   ├── papers/              # 全部论文
+│   └── papers_selected/     # 精选论文（28 篇）
 │
-├── scripts/
-│   ├── ingest_docs.py           # 文档入库脚本
-│   └── evaluate_rag.py          # RAG 评估脚本
+├── data/
+│   ├── chroma_db/           # 知识库向量数据库
+│   └── memory_db/           # 记忆向量数据库
 │
-├── tests/                       # 测试（113 个用例）
-│   ├── conftest.py              # 共享 Fixtures
-│   ├── test_graph.py            # LangGraph 测试
-│   ├── test_rag.py              # RAG 测试
-│   ├── test_code_generator.py   # 代码生成测试
-│   └── fixtures/
-│       └── bci_qa_testset.json  # QA 测试集
-│
-└── .github/
-    └── workflows/
-        ├── ci.yml               # CI（lint + test）
-        └── deploy.yml           # CD（Docker 构建）
+└── scripts/
+    └── ingest_docs.py       # 文档入库脚本
 ```
 
 ---
@@ -327,62 +319,121 @@ Neuro-Pilot-Agent/
 | 组件 | 技术 | 用途 |
 |------|------|------|
 | **LLM 框架** | LangChain + LangGraph | Agent 编排、状态管理 |
-| **向量数据库** | ChromaDB | 知识存储、语义检索 |
-| **Embedding** | DashScope text-embedding-v2 | 文本向量化 |
-| **LLM** | DashScope qwen-plus | 代码生成、问答、查询改写 |
-| **混合检索** | BM25 + Dense + RRF | 关键词 + 语义检索 |
-| **中文分词** | jieba | BM25 中文分词 |
-| **论文搜索** | arXiv API | 搜索学术论文 |
-| **代码沙盒** | Docker / subprocess | 安全执行代码 |
-| **前端** | Streamlit | Web 界面 |
-| **CI/CD** | GitHub Actions | 自动化测试、部署 |
+| **向量数据库** | ChromaDB | 知识存储、记忆存储 |
+| **Embedding** | DashScope text-embedding-v2 | 文本向量化（1536 维） |
+| **LLM** | DashScope qwen-plus | 代码生成、问答、意图分类 |
+| **论文搜索** | arXiv API | 搜索最新学术论文 |
+| **代码沙盒** | subprocess | 安全执行用户代码 |
+| **文件操作** | pathlib | 读取、写入、修改文件 |
 
 ---
 
-## 📊 RAG 评估
+## 🎯 核心机制
 
-### 评估指标
+### 1. RAG（检索增强生成）
 
-| 指标 | 定义 | 意义 |
-|------|------|------|
-| **Recall@k** | 前 k 个结果中是否命中 | 检索的召回能力 |
-| **MRR** | 第一个相关文档的排名倒数 | 检索的排序质量 |
-| **Hit@k** | 是否命中 | 检索的可用性 |
-
-### 运行评估
-
-```bash
-# 评估 Dense 检索
-python scripts/evaluate_rag.py --mode dense --top-k 5
-
-# 评估混合检索
-python scripts/evaluate_rag.py --mode hybrid --top-k 5
 ```
+用户问题 → Embedding → 向量 → 与知识库相似度计算 → 返回相关文档 → LLM 生成回答
+```
+
+- 知识库包含 28 篇 BCI 核心论文
+- 使用通义千问 text-embedding-v2 进行向量化
+- 检索最相关的 5 个文档块作为上下文
+
+### 2. LangGraph 状态图
+
+- 7 个节点：意图分类、知识检索、论文搜索、代码生成、代码执行、错误反思、结果汇总
+- 条件路由：根据意图动态选择执行路径
+- 循环修复：代码执行失败 → 反思 → 重新生成 → 再次执行
+
+### 3. 自我修复循环
+
+```
+代码生成 → 执行 → 失败 → 分析错误 → 重新生成 → 执行 → 成功
+          ↑                    │
+          └────────────────────┘
+                 最多 3 次迭代
+```
+
+### 4. 向量记忆系统
+
+```
+对话历史 → Embedding → 向量 → 存入 ChromaDB
+用户输入 → Embedding → 向量 → 检索相关历史 → 传给 LLM
+```
+
+- 持久化存储：关机后记忆不丢失
+- 语义检索：找到语义相关的历史对话
+- 跨会话：下次打开还能记住
 
 ---
 
-## 🧪 测试
+## 📊 评估结果详解
 
-```bash
-# 运行全部测试（113 个）
-pytest tests/ -v
+### 意图分类（准确率 97.4%）
 
-# 查看覆盖率
-pytest tests/ --cov=src --cov-report=term-missing
-```
+| 意图类型 | 测试数 | 正确数 | 准确率 |
+|----------|--------|--------|--------|
+| find_papers | 8 | 8 | 100% |
+| code_generation | 8 | 8 | 100% |
+| code_debug | 6 | 6 | 100% |
+| file_read | 4 | 4 | 100% |
+| file_modify | 4 | 3 | 75% |
+| general_qa | 8 | 8 | 100% |
+
+### RAG 检索（Recall@5 = 100%）
+
+| 查询 | Recall@3 | Recall@5 |
+|------|----------|----------|
+| CSP空间滤波原理 | ✅ | ✅ |
+| FBCSP滤波器组方法 | ✅ | ✅ |
+| 深度学习EEG分类 | ✅ | ✅ |
+| 运动想象脑电信号处理 | ✅ | ✅ |
+| 迁移学习在BCI中的应用 | ✅ | ✅ |
+
+### 代码生成（可执行率 100%）
+
+| 任务 | 可执行 | 满足需求 |
+|------|--------|----------|
+| CSP分类代码 | ✅ | ❌ |
+| EEG数据加载代码 | ✅ | ❌ |
+| 数据预处理 | ✅ | ✅ |
+| SVM分类器 | ✅ | ✅ |
+| 交叉验证 | ✅ | ✅ |
 
 ---
 
-## 🐳 Docker 部署
+## ❓ 常见问题
 
+### Q: API Key 在哪里获取？
+
+访问 [阿里云 DashScope](https://dashscope.console.aliyun.com/)，注册后在"API Key 管理"中创建。
+
+### Q: 知识库可以更新吗？
+
+可以！有两种方式：
+
+1. **手动添加**：将 PDF 放入 `knowledge_base/papers_selected/`，然后运行：
+   ```bash
+   python scripts/ingest_docs.py dashscope
+   ```
+
+2. **自动添加**：在对话中搜索论文并选择下载
+
+### Q: 代码执行超时怎么办？
+
+修改 `.env` 文件中的 `SUBPROCESS_TIMEOUT` 值（单位：秒）：
 ```bash
-# 配置 .env 文件后
-docker compose up -d
-
-# 访问 http://localhost:8501
-# 查看日志：docker compose logs -f app
-# 停止服务：docker compose down
+SUBPROCESS_TIMEOUT=300  # 5 分钟
 ```
+
+### Q: 记忆会丢失吗？
+
+不会！记忆存储在 `data/memory_db/` 目录的 ChromaDB 中，关机后再打开仍然存在。
+
+### Q: 如何清空记忆？
+
+在对话中输入 `clear` 命令，或删除 `data/memory_db/` 目录。
 
 ---
 
@@ -394,14 +445,12 @@ docker compose up -d
 - [x] 自我修复循环
 - [x] 文件操作
 - [x] CLI 交互界面
-- [x] 混合检索（BM25 + Dense + RRF）
-- [x] 查询改写（中→英翻译）
-- [x] 流式输出
-- [x] 向量记忆
-- [x] RAG 评估体系
-- [x] Docker 容器化
-- [x] CI/CD 自动化
-- [x] 单元测试（113 个）
+- [x] 向量记忆系统
+- [x] 评估框架
+- [ ] Streamlit Web 界面
+- [ ] Docker 部署
+- [ ] Multi-Agent 协作
+- [ ] 更多 BCI 数据集支持
 
 ---
 
@@ -418,5 +467,3 @@ MIT License
 - [ChromaDB](https://github.com/chroma-core/chroma) - 向量数据库
 - [arXiv](https://arxiv.org/) - 学术论文搜索
 - [DashScope](https://dashscope.aliyun.com/) - 通义千问 API
-- [rank_bm25](https://github.com/dorianbrown/rank_bm25) - BM25 检索
-- [jieba](https://github.com/fxsjy/jieba) - 中文分词

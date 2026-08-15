@@ -225,6 +225,9 @@ Neuro-Pilot-Agent/
 │   ├── test_tools.py           # 工具调用与沙盒测试
 │   └── test_code_generator.py  # 代码生成测试
 │
+├── examples/                   # Agent 自主生成 BCI 算法示例库
+│   └── generated_bci_code/     # 包含 CSP、FBCSP、CNN、SVM 及可视化等 15 个完整算法案例
+│
 └── scripts/
     └── ingest_docs.py          # 批量文献导入与向量化脚本
 ```

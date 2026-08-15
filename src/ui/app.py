@@ -85,14 +85,29 @@ def render_sidebar():
         """)
 
         st.markdown("---")
-        st.markdown("### 配置")
+        st.markdown("### 系统与记忆状态")
+        try:
+            agent = get_agent()
+            stats = agent.get_memory_stats()
+            conv_count = stats.get("conversation_count", 0)
+            file_count = stats.get("file_count", 0)
+        except Exception:
+            conv_count, file_count = 0, 0
+
         st.markdown(f"""
         - **LLM**: qwen-plus
         - **Embedding**: text-embedding-v2
-        - **知识库**: 28 篇论文
+        - **知识库**: 28 篇精选 BCI 论文
+        - **对话记忆条数**: `{conv_count}`
+        - **文件记忆条数**: `{file_count}`
         """)
 
-        if st.button("🗑️ 清空对话"):
+        if st.button("🗑️ 清空对话与记忆"):
+            try:
+                agent = get_agent()
+                agent.clear_memory()
+            except Exception:
+                pass
             st.session_state.messages = []
             st.session_state.papers = []
             st.session_state.waiting_selection = False
@@ -155,7 +170,7 @@ def render_paper_selection():
 
 
 def handle_user_input(prompt: str):
-    """处理用户输入"""
+    """处理用户输入（带实时状态与节点流转跟踪）"""
     # 添加用户消息
     st.session_state.messages.append({"role": "user", "content": prompt})
 
@@ -167,28 +182,46 @@ def handle_user_input(prompt: str):
         handle_paper_selection_input(prompt)
         return
 
-    # 正常处理
+    # 正常处理：流式节点跟踪
     with st.chat_message("assistant"):
-        with st.spinner("思考中..."):
-            agent = get_agent()
-            result = agent.run(prompt)
+        agent = get_agent()
+        final_answer = ""
+        need_paper_selection = False
+        papers = []
 
-            # 检查是否需要论文选择
-            if result.get("need_paper_selection"):
-                st.session_state.papers = result.get("papers", [])
-                st.session_state.waiting_selection = True
-                st.markdown(result["answer"])
-                st.session_state.messages.append({
-                    "role": "assistant",
-                    "content": result["answer"],
-                })
-                st.rerun()
-            else:
-                st.markdown(result["answer"])
-                st.session_state.messages.append({
-                    "role": "assistant",
-                    "content": result["answer"],
-                })
+        with st.status("🧠 Agent 思考与 LangGraph 状态节点流转中...", expanded=True) as status_box:
+            for event in agent.stream(prompt):
+                node_name = event.get("node", "")
+                progress_text = event.get("progress", "")
+                state_snap = event.get("state", {})
+
+                if node_name == "__end__":
+                    status_box.update(label="✅ 执行完成！", state="complete", expanded=False)
+                    final_answer = state_snap.get("final_answer", "")
+                    need_paper_selection = state_snap.get("need_paper_selection", False)
+                    papers = state_snap.get("arxiv_results", [])
+                elif node_name == "__error__":
+                    status_box.update(label="❌ 执行出错", state="error", expanded=True)
+                    final_answer = state_snap.get("final_answer", "执行发生异常")
+                else:
+                    st.write(f"⚙️ **节点【{node_name}】**: {progress_text}")
+
+        # 渲染最终结果
+        if need_paper_selection:
+            st.session_state.papers = papers
+            st.session_state.waiting_selection = True
+            st.markdown(final_answer)
+            st.session_state.messages.append({
+                "role": "assistant",
+                "content": final_answer,
+            })
+            st.rerun()
+        else:
+            st.markdown(final_answer)
+            st.session_state.messages.append({
+                "role": "assistant",
+                "content": final_answer,
+            })
 
 
 def handle_paper_selection_input(prompt: str):

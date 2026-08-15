@@ -195,6 +195,37 @@ class Evaluator:
 
     # ==================== 代码生成评估 ====================
 
+    def _verify_code_ast(self, code: str, requirements: list[str]) -> bool:
+        """基于 AST 抽象语法树与正则匹配校验代码需求"""
+        if not code:
+            return False
+        import ast
+        code_lower = code.lower()
+        try:
+            tree = ast.parse(code)
+            identifiers = set()
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Name):
+                    identifiers.add(node.id.lower())
+                elif isinstance(node, ast.Attribute):
+                    identifiers.add(node.attr.lower())
+                elif isinstance(node, ast.Import):
+                    for alias in node.names:
+                        identifiers.add(alias.name.lower())
+                elif isinstance(node, ast.ImportFrom):
+                    if node.module:
+                        identifiers.add(node.module.lower())
+                    for alias in node.names:
+                        identifiers.add(alias.name.lower())
+
+            for req in requirements:
+                req_l = req.lower()
+                if req_l not in code_lower and not any(req_l in ident for ident in identifiers):
+                    return False
+            return True
+        except SyntaxError:
+            return all(req.lower() in code_lower for req in requirements)
+
     def evaluate_code(self):
         """评估代码生成质量"""
         print("\n" + "=" * 60)
@@ -218,9 +249,8 @@ class Evaluator:
             result = agent.run(task)
             code = result.get("generated_code", "")
 
-            # 检查是否包含必要元素
-            code_lower = code.lower()
-            req_met = all(req.lower() in code_lower for req in requirements)
+            # 基于 AST 与关键字校验需求
+            req_met = self._verify_code_ast(code, requirements)
 
             # 检查是否可执行（简单检查语法）
             is_executable = False
@@ -239,6 +269,7 @@ class Evaluator:
             status_exec = "✅" if is_executable else "❌"
             status_req = "✅" if req_met else "❌"
             print(f"  [{i}/{total}] {task[:25]}... 可执行:{status_exec} 满足需求:{status_req}")
+
 
         exec_rate = executable / total * 100
         req_rate = meets_req / total * 100

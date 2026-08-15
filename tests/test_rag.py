@@ -104,6 +104,57 @@ class TestDocumentLoader:
 
         assert len(chunks) > 1  # 应该被分块
 
+    def test_filter_references(self):
+        """测试尾部参考文献识别与清洗"""
+        text = (
+            "# 1. Introduction\n"
+            "This is intro content.\n\n"
+            "# 2. Methods\n"
+            "This is method content.\n\n"
+            "## References\n"
+            "[1] Author A, Title A, 2020.\n"
+            "[2] Author B, Title B, 2021.\n"
+        )
+        loader = DocumentLoader(filter_references=True)
+        cleaned, found = loader._filter_references_from_text(text)
+
+        assert found is True
+        assert "Introduction" in cleaned
+        assert "Methods" in cleaned
+        assert "Author A" not in cleaned
+        assert "Author B" not in cleaned
+
+    def test_clean_page_noise(self):
+        """测试独立页码与 arXiv 噪声清洗"""
+        text = "arXiv:2303.12345v1 [cs.LG]\n# Introduction\nValid text\npage 1 of 8\n12\n"
+        loader = DocumentLoader()
+        cleaned = loader._clean_page_noise(text)
+
+        assert "arXiv:2303.12345v1" not in cleaned
+        assert "page 1 of 8" not in cleaned
+        assert "# Introduction" in cleaned
+        assert "Valid text" in cleaned
+
+    def test_section_aware_chunking(self):
+        """测试 Markdown 章节感知元数据动态注入"""
+        doc = Document(
+            page_content=(
+                "# 1. Introduction\n"
+                "Introduction details here. " * 30 + "\n\n"
+                "## 2. CSP Methodology\n"
+                "CSP details here. " * 30
+            ),
+            metadata={"source": "paper.md", "is_structured": True, "section": "1. Introduction"},
+        )
+        loader = DocumentLoader(chunk_size=300, chunk_overlap=50)
+        chunks = loader.split_documents([doc])
+
+        assert len(chunks) >= 2
+        sections = [c.metadata.get("section") for c in chunks]
+        assert any("Introduction" in sec for sec in sections)
+        assert any("CSP Methodology" in sec for sec in sections)
+
+
 
 # ============================================================================
 # 2. SimpleHashEmbedding — 哈希 Embedding

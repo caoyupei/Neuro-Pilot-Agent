@@ -72,6 +72,10 @@ python_version = "3.10"
 warn_return_any = true
 warn_unused_configs = true
 
+[tool.pyright]
+extraPaths = ["."]
+
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"

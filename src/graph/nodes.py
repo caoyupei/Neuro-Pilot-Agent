@@ -202,14 +202,24 @@ def rewrite_query(state: AgentState) -> AgentState:
     return state
 
 
+from pydantic import BaseModel, Field
+from config.logging_config import logger
+
+
+class IntentResult(BaseModel):
+    """意图分类结构化输出"""
+    intent: str = Field(description="类别名称: find_papers / code_generation / code_debug / file_read / file_modify / general_qa")
+    reasoning: str = Field(default="", description="意图分类理由")
+
+
 def classify_intent(state: AgentState) -> AgentState:
     """
-    分类用户意图（考虑对话历史）
+    分类用户意图（考虑对话历史与 Pydantic 结构化输出）
 
     改进：
     - 规则匹配优先
-    - LLM 兜底时传入对话历史
-    - 支持指代消解（"刚才那个"、"继续"）
+    - LLM 兜底时使用 structured_output 进行类型强约束
+    - 结合系统的统一 logger 记录分流跟踪
     """
     # 先用规则匹配
     intent = _rule_based_intent(state.user_query)
@@ -218,7 +228,7 @@ def classify_intent(state: AgentState) -> AgentState:
     if not intent:
         history_ctx = _build_history_context(state.conversation_history)
 
-        prompt = f"""判断用户意图，只返回类别名称。
+        prompt = f"""判断用户意图，只返回指定类别名称。
 {history_ctx}
 
 当前用户输入：{state.user_query}
@@ -226,12 +236,19 @@ def classify_intent(state: AgentState) -> AgentState:
 类别：find_papers / code_generation / code_debug / file_read / file_modify / general_qa"""
 
         llm = _get_llm(temperature=0)
-        response = llm.invoke([HumanMessage(content=prompt)])
-        intent = response.content.strip().lower()
+        try:
+            structured_llm = llm.with_structured_output(IntentResult)
+            res = structured_llm.invoke([HumanMessage(content=prompt)])
+            intent = res.intent.strip().lower()
+        except Exception as e:
+            logger.warning(f"结构化意图分类回退到文本模式: {e}")
+            response = llm.invoke([HumanMessage(content=prompt)])
+            intent = response.content.strip().lower()
 
     valid = ["find_papers", "code_generation", "code_debug", "file_read", "file_modify", "general_qa"]
     state.intent = intent if intent in valid else "general_qa"
     state.add_trace(f"意图分类: {state.intent}")
+    logger.info(f"[Node: classify_intent] Query: '{state.user_query[:40]}' -> Intent: '{state.intent}'")
     return state
 
 

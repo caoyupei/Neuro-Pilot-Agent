@@ -49,6 +49,10 @@ AGENT_TEMPERATURE = float(os.getenv("AGENT_TEMPERATURE", "0.1"))
 # ===== UI 配置 =====
 STREAMLIT_PORT = int(os.getenv("STREAMLIT_PORT", "8501"))
 
+# ===== 日志配置 =====
+LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
+
+
 
 def validate_config():
     """验证必要的配置项"""
